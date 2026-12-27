@@ -30,10 +30,8 @@ export function toChartData(points, period = "month") {
         const value = values.get(`${label}\u0000${category}`);
         return value === undefined ? [] : [{ x, y: value }];
       }),
-      borderColor: category === "Passenger" ? "#4169e1" : category === "Cargo" ? "#f08c46" : "#7b61a8",
-      backgroundColor: category === "Passenger" ? "#4169e1" : category === "Cargo" ? "#f08c46" : "#7b61a8",
-      borderWidth: 3,
-      pointRadius: 4,
+      borderWidth: 2,
+      pointRadius: 2,
       pointHoverRadius: 6,
       tension: 0.3,
       spanGaps: true,
