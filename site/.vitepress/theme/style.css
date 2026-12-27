@@ -1,0 +1,40 @@
+.train-chart {
+  display: flex;
+  flex-direction: column;
+  height: min(60vh, 480px);
+  min-height: 280px;
+}
+
+.train-chart__controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.train-chart__controls button {
+  padding: 6px 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  cursor: pointer;
+  font: inherit;
+}
+
+.train-chart__controls button[aria-pressed="true"] {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-1);
+  color: white;
+}
+
+.train-chart__canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 600px) {
+  .train-chart {
+    min-height: 240px;
+  }
+}

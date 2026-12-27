@@ -1,0 +1,17 @@
+{
+  "name": "train-data-presentation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev site",
+    "build": "vitepress build site",
+    "preview": "vitepress preview site"
+  },
+  "dependencies": {
+    "chart.js": "4.4.7",
+    "papaparse": "5.4.1",
+    "vue": "3.5.13",
+    "vitepress": "1.6.4"
+  }
+}
