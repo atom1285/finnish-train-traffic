@@ -359,7 +359,7 @@ fn get_delay_entries(delay_entries: Vec<(&(Date, KeyIdentifier), &Vec<i64>)>, ke
     all_entries.sort();
 
     let mut non_negative_entries = all_entries.iter().filter(|&&value| value >= 0).collect::<Vec<_>>();
-    let mut non_on_time_entries = all_entries.iter().filter(|&&value| value >= 5).collect::<Vec<_>>();
+    let mut non_on_time_entries = all_entries.iter().filter(|&&value| value > 5).collect::<Vec<_>>();
 
     non_negative_entries.sort();
     non_on_time_entries.sort();

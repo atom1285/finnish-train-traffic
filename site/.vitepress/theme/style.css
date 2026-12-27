@@ -69,6 +69,12 @@ body {
   margin-bottom: 18px;
 }
 
+.train-chart__control-group-wrapper {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+
 .train-chart__control-group {
   display: flex;
   flex-wrap: wrap;
@@ -100,6 +106,23 @@ body {
 }
 
 .train-chart__control-group button:focus-visible {
+  outline: 3px solid #f1bd42;
+  outline-offset: 2px;
+}
+
+.train-chart__period-select {
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid #dfe8df;
+  border-radius: 8px;
+  background: #fff;
+  color: #4c6256;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.train-chart__period-select:focus-visible {
   outline: 3px solid #f1bd42;
   outline-offset: 2px;
 }
@@ -149,6 +172,10 @@ body {
 
   .train-chart__control-group--data {
     flex: 1 1 100%;
+  }
+
+  .train-chart__period-select {
+    width: 100%;
   }
 
   .train-chart__control-group button {
