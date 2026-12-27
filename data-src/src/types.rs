@@ -210,7 +210,8 @@ pub struct TrainsPerDayEntry {
 pub struct TrainsPerMonthEntry {
     pub year_month: String,
     pub key: KeyIdentifier,
-    pub value: Option<u32>,
+    pub average: Option<u32>,
+    pub median: Option<u32>,
 }
 
 #[derive(Serialize, Clone)]

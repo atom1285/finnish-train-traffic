@@ -46,8 +46,7 @@ fn writers(name: &str) -> Result<Writers, Box<dyn Error>> {
 
 fn calculate_trains_per_day() -> Result<(), Box<dyn Error>> {
     let mut writers = writers("trains_per_day")?;
-    let mut writers_average = crate::writers("average_trains_per_day")?;
-    let mut writers_median = crate::writers("median_trains_per_day")?;
+    let mut writers_average_and_median = crate::writers("average_median_trains_per_day")?;
 
     for file in get_files()? {
         let mut reader = Reader::from_path(file)?;
@@ -98,23 +97,17 @@ fn calculate_trains_per_day() -> Result<(), Box<dyn Error>> {
         entries_for_math.sort_by_key(|((month_year, _), (_, _))| month_year.clone());
 
         for ((year_month, key), value) in entries_for_math {
-            writers_average.writer(key.clone())?.serialize(TrainsPerMonthEntry {
+            writers_average_and_median.writer(key.clone())?.serialize(TrainsPerMonthEntry {
                 year_month: year_month.clone(),
                 key: key.clone(),
-                value: Some((value.1.iter().sum::<u32>() as f64 / value.0 as f64).round() as u32),
-            })?;
-
-            writers_median.writer(key.clone())?.serialize(TrainsPerMonthEntry {
-                year_month,
-                key: key.clone(),
-                value: calculate_median(value.1.clone().iter().map(|v| *v as f64).collect()).unwrap().and_then(|v| Some(v as u32)),
+                average: Some((value.1.iter().sum::<u32>() as f64 / value.0 as f64).round() as u32),
+                median: calculate_median(value.1.clone().iter().map(|v| *v as f64).collect()).unwrap().and_then(|v| Some(v as u32)),
             })?;
         }
     }
 
     writers.flush()?;
-    writers_average.flush()?;
-        writers_median.flush()?;
+    writers_average_and_median.flush()?;
 
     Ok(())
 }

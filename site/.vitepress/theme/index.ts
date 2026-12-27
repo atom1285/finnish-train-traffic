@@ -1,10 +1,12 @@
 import DefaultTheme from "vitepress/theme";
-import TrainChart from "../components/TrainChart.vue";
+import TrainsPerDayChart from "../components/TrainsPerDayChart.vue";
+import TrainsAverageMedianPerDayChart from "../components/TrainsAverageMedianPerDayChart.vue";
 import "./style.css";
 
 export default {
   extends: DefaultTheme,
   enhanceApp({ app }) {
-    app.component("TrainChart", TrainChart);
+    app.component("TrainsPerDayChart", TrainsPerDayChart);
+    app.component("TrainsAverageMedianPerDayChart", TrainsAverageMedianPerDayChart);
   },
 };

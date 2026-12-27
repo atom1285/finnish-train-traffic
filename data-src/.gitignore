@@ -6,7 +6,8 @@
 /data/processed/
 
 # preserve one data file as an example
-!/data/rawtrains-raw-2024-01.jsonl
+!/data/raw/trains-raw-2024-01.jsonl
+!/data/processed/trains-processed-2024.csv
 
 # OS and editor files
 .idea/

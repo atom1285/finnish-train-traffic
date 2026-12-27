@@ -5,7 +5,7 @@ import csvCategory from "../../../data-src/data/analyzed/trains_per_day_category
 import csvCategorySimple from "../../../data-src/data/analyzed/trains_per_day_category_simple.csv?raw";
 import csvType from "../../../data-src/data/analyzed/trains_per_day_type.csv?raw";
 import csvCommuterLine from "../../../data-src/data/analyzed/trains_per_day_commuter_line.csv?raw";
-import { parseTrainCsv, toChartData } from "../utils/train-data.js";
+import { parseTrainCsv, toChartData } from "../utils/trains-per-day-data.js";
 
 const canvas = ref(null);
 const selectedPeriod = ref("month");
