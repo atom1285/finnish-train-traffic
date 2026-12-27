@@ -1,0 +1,22 @@
+# Rust build output
+/target/
+
+# Local data files
+/data/raw/
+/data/processed/
+
+# preserve one data file as an example
+!/data/rawtrains-raw-2024-01.jsonl
+
+# OS and editor files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Local environment files
+.env
+.env.*
+!.env.example
