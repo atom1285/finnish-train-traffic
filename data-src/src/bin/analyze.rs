@@ -265,6 +265,7 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
                     day: Some(day),
                     key: key.clone(),
 
+                    total_delay: all_entries.iter().sum::<f64>() as i64,
                     average_delay: Some((all_entries.iter().sum::<f64>() / all_entries.len() as f64) as i64),
                     median_delay: calculate_median(all_entries)?.and_then(|median| Some(median as i64)),
                     average_non_negative_delay: Some((non_negative_entries.iter().sum::<f64>() / non_negative_entries.len() as f64) as i64),
@@ -295,6 +296,7 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
                     day: None,
                     key: key.clone(),
 
+                    total_delay: all_entries.iter().sum::<f64>() as i64,
                     average_delay: Some((all_entries.iter().sum::<f64>() / all_entries.len() as f64) as i64),
                     median_delay: calculate_median(all_entries)?.and_then(|median| Some(median as i64)),
                     average_non_negative_delay: Some((non_negative_entries.iter().sum::<f64>() / non_negative_entries.len() as f64) as i64),
@@ -322,6 +324,7 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
                     day: None,
                     key: key.clone(),
 
+                    total_delay: all_entries.iter().sum::<f64>() as i64,
                     average_delay: Some((all_entries.iter().sum::<f64>() / all_entries.len() as f64) as i64),
                     median_delay: calculate_median(all_entries)?.and_then(|median| Some(median as i64)),
                     average_non_negative_delay: Some((non_negative_entries.iter().sum::<f64>() / non_negative_entries.len() as f64) as i64),

@@ -233,7 +233,8 @@ pub struct TrainDelayEntry {
     pub month: Option<i8>,
     pub day: Option<i8>,
     pub key: KeyIdentifier,
-
+    
+    pub total_delay: i64,
     pub average_delay: Option<i64>,
     pub median_delay: Option<i64>,
 

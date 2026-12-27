@@ -33,17 +33,25 @@ body {
 .presentation__data {
   display: grid;
   gap: 40px;
-  padding: 32px 36px 28px;
-  border: 1px solid #e6ede7;
-  border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 14px 40px rgb(21 58 42 / 0.055);
 }
 
 .presentation__footer {
   color: #4c6256;
   font-size: 0.875rem;
   text-align: center;
+}
+
+.train-chart-wrapper {
+  background: #fff;
+  padding: 32px 36px 28px;
+  border: 1px solid #e6ede7;
+  border-radius: 16px;
+}
+
+.train-chart-wrapper h2 {
+  margin-bottom: 16px;
+  font-weight: 700;
+  font-size: 1.4rem;
 }
 
 .train-chart {
@@ -65,8 +73,6 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  padding: 4px;
-  border: 1px solid #e7ede8;
   border-radius: 12px;
   background: #f7faf7;
 }
@@ -82,7 +88,6 @@ body {
   font: inherit;
   font-size: 0.86rem;
   font-weight: 600;
-  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
 }
 
 .train-chart__control-group button:hover {
@@ -92,7 +97,6 @@ body {
 .train-chart__control-group button[aria-pressed="true"] {
   background: var(--presentation-green);
   color: #fff;
-  box-shadow: 0 2px 6px rgb(8 122 80 / 0.2);
 }
 
 .train-chart__control-group button:focus-visible {
