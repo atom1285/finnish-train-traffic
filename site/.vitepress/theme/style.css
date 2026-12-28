@@ -1,15 +1,6 @@
-:root {
-  --vp-c-brand-1: #087a50;
-  --vp-c-brand-2: #066843;
-  --vp-c-brand-3: #045a39;
-  --vp-c-brand-soft: rgb(8 122 80 / 10%);
-  --presentation-ink: #143b2c;
-  --presentation-green: #087a50;
-}
-
 body {
-  background: #f7faf7;
-  color: var(--presentation-ink);
+  background: #333;
+  color: #087A50;
 }
 
 .presentation {
@@ -23,7 +14,7 @@ body {
 
 .presentation__title {
   margin: 0 0 24px;
-  color: var(--presentation-ink);
+  color: #fff;
   font-size: clamp(1.75rem, 4vw, 2.5rem);
   font-weight: 700;
   letter-spacing: -0.045em;
@@ -36,7 +27,7 @@ body {
 }
 
 .presentation__footer {
-  color: #4c6256;
+  color: #fff;
   font-size: 0.875rem;
   text-align: center;
 }
@@ -97,11 +88,11 @@ body {
 }
 
 .train-chart__control-group button:hover {
-  color: var(--presentation-green);
+  color: #087A50;
 }
 
 .train-chart__control-group button[aria-pressed="true"] {
-  background: var(--presentation-green);
+  background: #087A50;
   color: #fff;
 }
 
