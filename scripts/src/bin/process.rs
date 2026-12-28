@@ -37,6 +37,7 @@ fn process_trains(raw_trains: Vec<RawTrain>) -> Result<Vec<TrainEntry>, Box<dyn 
     for raw_train in raw_trains {
         let train_type_result = TrainType::try_from(&*raw_train.train_type);
 
+        // ignore trains of types we don't care about, like night trains or shunting trains
         if train_type_result.is_err() {
             continue
         }
@@ -45,11 +46,14 @@ fn process_trains(raw_trains: Vec<RawTrain>) -> Result<Vec<TrainEntry>, Box<dyn 
 
         let train_category_result = TrainCategory::try_from(train_type);
 
+        // also ignore trains of categories we don't care about,
+        // yet this shouldn't happen because they will already be ignored by the train type check
         if train_category_result.is_err() {
             continue
         }
 
         let train_category = train_category_result?;
+        // get a vector of delay entries in minutes
         let delay_entries: Vec<i64> = raw_train.time_table_rows.iter()
             .filter(|row| row.difference_in_minutes.is_some())
             .map(|row| row.difference_in_minutes.unwrap())
@@ -66,8 +70,10 @@ fn process_trains(raw_trains: Vec<RawTrain>) -> Result<Vec<TrainEntry>, Box<dyn 
             deleted: raw_train.deleted,
             operator_short_code: raw_train.operator_short_code,
 
+            // planned departure time is the time of the first scheduled time table row
             planned_departure_time: parse_scheduled_time(raw_train.time_table_rows.first()
                 .and_then(|row| row.scheduled_time.as_deref()))?,
+            // planned arrival time is the time of the last scheduled time table row
             planned_arrival_time: parse_scheduled_time(raw_train.time_table_rows.last()
                 .and_then(|row| row.scheduled_time.as_deref()))?,
 
