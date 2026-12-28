@@ -78,10 +78,12 @@ fn process_trains(raw_trains: Vec<RawTrain>) -> Result<Vec<TrainEntry>, Box<dyn 
                 .and_then(|row| row.scheduled_time.as_deref()))?,
 
             first_delay: raw_train.time_table_rows.first().and_then(|row| row.difference_in_minutes),
-            average_delay: if (delay_entries.len() > 0) { Some(delay_entries.iter().sum::<i64>() / delay_entries.len() as i64) } else { None },
+            average_delay: if delay_entries.len() > 0 { Some(delay_entries.iter().sum::<i64>() / delay_entries.len() as i64) } else { None },
             last_delay:  raw_train.time_table_rows.last().and_then(|row| row.difference_in_minutes),
         })
     }
+
+    trains.sort_by_key(|train| (train.departure_date, train.train_number));
 
     Ok(trains)
 }
@@ -97,7 +99,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     for entry in get_files()? {
         let trains = read_jsonl(&*entry)?;
 
-        if (trains.len() == 0) {
+        if trains.len() == 0 {
             continue;
         }
 
@@ -106,7 +108,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             continue;
         };
 
-        if (year != year_iter) {
+        if year != year_iter {
             year_iter = year;
         }
 
@@ -120,7 +122,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
         let processed_trains_this_round = process_trains(trains)?;
 
-        if (processed_trains_this_round.len() > 0) {
+        if processed_trains_this_round.len() > 0 {
             println!("Processed {} records, year {}, month {}", processed_trains_this_round.len(), year, month);
             let path = format!("./../data/processed/trains-processed-{}.csv", year);
 

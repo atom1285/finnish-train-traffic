@@ -15,29 +15,22 @@ const START_DATE: &str = "2024-01-01";
 const END_DATE: &str = "2026-12-25";
 const MIN_INTERVAL: Duration = Duration::from_millis(1100);
 
-fn get_path(month_year: (i8, i16)) -> String {
-    let month = month_year.0;
-    format!("./../data/raw/trains-raw-{0}-{month:02}.jsonl", month_year.1)
+fn get_path(date: (i16, i8, i8)) -> String {
+    let year = date.0;
+    let month = date.1;
+    let day = date.2;
+
+    format!("./../data/raw/trains-raw-{year}-{month:02}-{day:02}.jsonl")
 }
 
 fn fetch_data() -> Result<u64, Box<dyn std::error::Error>> {
     let start: Date = START_DATE.parse()?;
     let end: Date = END_DATE.parse()?;
     let mut total_trains: u64 = 0;
-    let mut month_year: (i8, i16) = (0, 0); // assign wrong the default values to trigger the if statement lower
 
     let mut date = start;
     while date <= end {
-        if date.month() != month_year.0 {
-            month_year = (date.month(), date.year());
-
-            if fs::exists(get_path(month_year))? {
-                // remove the file to clear the data for this month year
-                fs::remove_file(get_path(month_year))?;
-            }
-        }
-
-        let mut file = get_file(month_year)?;
+        let mut file = get_file((date.year(), date.month(), date.day()))?;
 
         println!("Processing {date}");
         let started = Instant::now();
@@ -67,11 +60,11 @@ fn write_trains(file: &mut File, trains: &Vec<RawTrain>) -> Result<(), Box<dyn E
     Ok(())
 }
 
-fn get_file(month_year: (i8, i16)) -> Result<File, Box<dyn Error>> {
+fn get_file(date_tuple: (i16, i8, i8)) -> Result<File, Box<dyn Error>> {
     Ok(OpenOptions::new()
         .append(true)
         .create(true)
-        .open(get_path(month_year))?)
+        .open(get_path(date_tuple))?)
 }
 
 fn main() {
