@@ -177,6 +177,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="train-chart-wrapper">
     <h2>Train delay statistics over time</h2>
+    <p class="train-chart__description">Train delays over time in shows as the average and median numbers or the total number for each group in different time periods.</p>
     <div class="train-chart">
       <div class="train-chart__toolbar">
         <div class="train-chart__control-group" role="group" aria-label="Time period">

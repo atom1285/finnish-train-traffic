@@ -117,6 +117,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="train-chart-wrapper">
     <h2> Average and median number of trains per day</h2>
+    <p class="train-chart__description">The average and median number of trains of each group in different time periods.</p>
     <div class="train-chart">
       <div class="train-chart__toolbar">
         <div class="train-chart__control-group" role="group" aria-label="Time period">

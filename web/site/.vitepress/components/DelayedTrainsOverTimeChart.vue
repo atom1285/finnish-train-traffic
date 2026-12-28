@@ -117,6 +117,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="train-chart-wrapper delayed-trains-over-time-chart">
     <h2>Train delays over time</h2>
+    <p class="train-chart__description">Train delays over time in different on-time performance categories, either for all groups or for a selected group.</p>
     <div class="train-chart">
       <div class="train-chart__toolbar">
         <div class="train-chart__control-group" role="group" aria-label="Time period">

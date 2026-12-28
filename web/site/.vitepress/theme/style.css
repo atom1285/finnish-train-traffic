@@ -40,7 +40,7 @@ body {
 }
 
 .train-chart-wrapper h2 {
-  margin-bottom: 16px;
+  margin-bottom: 8px;
   font-weight: 700;
   font-size: 1.4rem;
 }
@@ -94,6 +94,11 @@ body {
 .train-chart__control-group button[aria-pressed="true"] {
   background: #087A50;
   color: #fff;
+}
+
+.train-chart__description {
+  margin-bottom: 16px;
+  color: #333;
 }
 
 .train-chart__control-group button:focus-visible {

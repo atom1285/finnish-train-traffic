@@ -150,6 +150,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="train-chart-wrapper delayed-trains-chart">
     <h2>Distribution of train delays</h2>
+    <p class="train-chart__description">Distribution of train delays in different on-time performance categories for each group for only time one time period (that is selected).</p>
     <div class="train-chart">
       <div class="train-chart__toolbar">
         <div class="train-chart__control-group-wrapper">
