@@ -284,7 +284,7 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
                 .collect::<Vec<_>>();
             delay_entries.sort_by_key(|((date, key), _)| (date, key));
 
-            let mut unique_keys = delay_entries
+            let unique_keys = delay_entries
                 .iter()
                 .map(|((_, key), _)| key).collect::<BTreeSet<_>>();
 
@@ -305,7 +305,7 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
                 .collect::<Vec<_>>();
             delay_entries.sort_by_key(|((date, key), _)| (date, key));
 
-            let mut unique_keys = delay_entries
+            let unique_keys = delay_entries
                 .iter()
                 .map(|((_, key), _)| key).collect::<BTreeSet<_>>();
 
@@ -323,7 +323,7 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
                 .collect::<Vec<_>>();
             delay_entries.sort_by_key(|((date, key), _)| (date, key));
 
-            let mut unique_keys = delay_entries
+            let unique_keys = delay_entries
                 .iter()
                 .map(|((_, key), _)| key).collect::<BTreeSet<_>>();
 
