@@ -1,0 +1,7 @@
+# Local data files
+raw/
+processed/
+
+# preserve one data file as an example
+!raw/trains-raw-2024-01.jsonl
+!processed/trains-processed-2024.csv
