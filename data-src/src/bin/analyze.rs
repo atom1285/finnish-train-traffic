@@ -1,6 +1,6 @@
 use std::fs;
 use std::error::Error;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fs::File;
 use csv::Reader;
 use jiff::{civil::Date, ToSpan};
@@ -97,11 +97,14 @@ fn calculate_trains_per_day() -> Result<(), Box<dyn Error>> {
         entries_for_math.sort_by_key(|((month_year, _), (_, _))| month_year.clone());
 
         for ((year_month, key), value) in entries_for_math {
+            let mut values = value.1.clone();
+            values.sort();
+
             writers_average_and_median.writer(key.clone())?.serialize(TrainsPerMonthEntry {
                 year_month: year_month.clone(),
                 key: key.clone(),
                 average: Some((value.1.iter().sum::<u32>() as f64 / value.0 as f64).round() as u32),
-                median: calculate_median(value.1.clone().iter().map(|v| *v as f64).collect()).unwrap().and_then(|v| Some(v as u32)),
+                median: calculate_median(values.iter().map(|v| *v as f64).collect()).and_then(|v| Some(v as u32)),
             })?;
         }
     }
@@ -112,30 +115,52 @@ fn calculate_trains_per_day() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn get_dates(trains_delayed_per_day_entries: Vec<((Date, KeyIdentifier, DelayCategory), u32)>) -> (Vec<(i16, i8, i8)>, Vec<(i16, i8)>, Vec<i16>) {
-    let mut year_month_days: Vec<(i16, i8, i8)> = Vec::new();
-    let mut year_months: Vec<(i16, i8)> = Vec::new();
-    let mut years: Vec<i16> = Vec::new();
+fn get_dates(
+    entries: &[((Date, KeyIdentifier, DelayCategory), u32)],
+) -> (Vec<(i16, i8, i8)>, Vec<(i16, i8)>, Vec<i16>) {
+    let mut days = BTreeSet::new();
+    let mut months = BTreeSet::new();
+    let mut years = BTreeSet::new();
 
-    for ((date, key, category), count) in trains_delayed_per_day_entries.iter() {
-        if ! year_month_days.contains(&(date.year(), date.month(), date.day())) {
-            year_month_days.push((date.year(), date.month(), date.day()));
-        }
-
-        if ! year_months.contains(&(date.year(), date.month())) {
-            year_months.push((date.year(), date.month()));
-        }
-
-        if ! years.contains(&date.year()) {
-            years.push(date.year());
-        }
+    for ((date, _, _), _) in entries {
+        days.insert((date.year(), date.month(), date.day()));
+        months.insert((date.year(), date.month()));
+        years.insert(date.year());
     }
 
-    year_month_days.sort();
-    year_months.sort();
-    years.sort();
+    (
+        days.into_iter().collect(),
+        months.into_iter().collect(),
+        years.into_iter().collect(),
+    )
+}
 
-    return (year_month_days, year_months, years)
+fn form_train_delay_entry(year: i16, month: Option<i8>, day: Option<i8>, key: KeyIdentifier, delay_entries: Vec<(&(Date, KeyIdentifier), &Vec<i64>)>) -> TrainDelayEntry
+{
+    let (all_entries, non_negative_entries, non_on_time_entries) = get_delay_entries(&delay_entries, &key);
+
+    TrainDelayEntry {
+        year,
+        month,
+        day,
+        key: key.clone(),
+
+        total_delay: all_entries.iter().sum::<f64>() as i64,
+        average_delay: calculate_average(&all_entries),
+        median_delay: calculate_median(all_entries),
+        average_non_negative_delay: calculate_average(&non_negative_entries),
+        median_non_negative_delay: calculate_median(non_negative_entries),
+        average_non_on_time_delay: calculate_average(&non_on_time_entries),
+        median_non_on_time_delay: calculate_median(non_on_time_entries),
+    }
+}
+
+fn calculate_average(all_entries: &Vec<f64>) -> Option<i64> {
+    if all_entries.len() == 0 {
+        None
+    } else {
+        Some((all_entries.iter().sum::<f64>() / all_entries.len() as f64).round() as i64)
+    }
 }
 
 fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
@@ -158,7 +183,7 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
         let mut trains_delayed_per_day_entries: Vec<_> = trains_delayed_per_day.into_iter().collect();
         trains_delayed_per_day_entries.sort_by_key(|((date, _, _), _)| date.clone());
 
-        let (year_month_day, year_months, years) = get_dates(trains_delayed_per_day_entries.clone());
+        let (year_month_day, year_months, years) = get_dates(&trains_delayed_per_day_entries);
 
         for ((date, key, category), count) in trains_delayed_per_day_entries.iter() {
             let all = all_trains_per_day.get(&(*date, key.clone())).unwrap_or(&0);
@@ -191,12 +216,12 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
 
             for key in unique_keys {
                 for category in unique_delay_categories.iter() {
-                    let value = trains_delayed_per_day_entries.iter()
+                    let value = trains_delayed_per_day_filtered_entries.iter()
                         .filter(|((_, key_, category_), _)| key_ == key && category_ == category.clone())
                         .map(|((_, _, _), v)| v)
                         .sum();
                     let all = all_trains_per_day.iter()
-                        .filter(|((_, key_), _)| key_ == key)
+                        .filter(|((date, key_), _)| date.year() == year && date.month() == month && key_ == key)
                         .map(|((_, _), v)| v)
                         .sum();
 
@@ -225,12 +250,12 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
 
             for key in unique_keys {
                 for category in unique_delay_categories.iter() {
-                    let value = trains_delayed_per_day_entries.iter()
+                    let value = trains_delayed_per_day_filtered_entries.iter()
                         .filter(|((_, key_, category_), _)| key_ == key && category_ == category.clone())
                         .map(|((_, _, _), v)| v)
                         .sum();
                     let all = all_trains_per_day.iter()
-                        .filter(|((_, key_), _)| key_ == key)
+                        .filter(|((date, key_), _)| date.year() == year && key_ == key)
                         .map(|((_, _), v)| v)
                         .sum();
 
@@ -257,22 +282,9 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
             let unique_keys = delay_entries.iter().map(|((_, key), _)| key).collect::<HashSet<_>>();
 
             for key in unique_keys {
-                let (all_entries, non_negative_entries, non_on_time_entries) = get_delay_entries(delay_entries.clone(), key);
-
-                writers_delay_per_day.writer(key.clone())?.serialize(TrainDelayEntry {
-                    year,
-                    month: Some(month),
-                    day: Some(day),
-                    key: key.clone(),
-
-                    total_delay: all_entries.iter().sum::<f64>() as i64,
-                    average_delay: Some((all_entries.iter().sum::<f64>() / all_entries.len() as f64) as i64),
-                    median_delay: calculate_median(all_entries)?.and_then(|median| Some(median as i64)),
-                    average_non_negative_delay: Some((non_negative_entries.iter().sum::<f64>() / non_negative_entries.len() as f64) as i64),
-                    median_non_negative_delay: calculate_median(non_negative_entries)?.and_then(|median| Some(median as i64)),
-                    average_non_on_time_delay: Some((non_on_time_entries.iter().sum::<f64>() / non_on_time_entries.len() as f64) as i64),
-                    median_non_on_time_delay: calculate_median(non_on_time_entries)?.and_then(|median| Some(median as i64)),
-                })?;
+                writers_delay_per_day.writer(key.clone())?.serialize(
+                    form_train_delay_entry(year, Some(month), Some(day), key.clone(), delay_entries.clone())
+                )?;
             }
         }
 
@@ -288,22 +300,9 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
             let unique_keys = delay_entries.clone().iter().map(|((_, key), _)| key).collect::<HashSet<_>>();
 
             for key in unique_keys {
-                let (all_entries, non_negative_entries, non_on_time_entries) = get_delay_entries(delay_entries.clone(), key);
-
-                writers_delay_per_month.writer(key.clone())?.serialize(TrainDelayEntry {
-                    year,
-                    month: Some(month),
-                    day: None,
-                    key: key.clone(),
-
-                    total_delay: all_entries.iter().sum::<f64>() as i64,
-                    average_delay: Some((all_entries.iter().sum::<f64>() / all_entries.len() as f64) as i64),
-                    median_delay: calculate_median(all_entries)?.and_then(|median| Some(median as i64)),
-                    average_non_negative_delay: Some((non_negative_entries.iter().sum::<f64>() / non_negative_entries.len() as f64) as i64),
-                    median_non_negative_delay: calculate_median(non_negative_entries)?.and_then(|median| Some(median as i64)),
-                    average_non_on_time_delay: Some((non_on_time_entries.iter().sum::<f64>() / non_on_time_entries.len() as f64) as i64),
-                    median_non_on_time_delay: calculate_median(non_on_time_entries)?.and_then(|median| Some(median as i64)),
-                })?;
+                writers_delay_per_month.writer(key.clone())?.serialize(
+                    form_train_delay_entry(year, Some(month), None, key.clone(), delay_entries.clone())
+                )?;
             }
         }
 
@@ -316,22 +315,9 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
             let unique_keys = delay_entries.iter().map(|((_, key), _)| key).collect::<HashSet<_>>();
 
             for key in unique_keys {
-                let (all_entries, non_negative_entries, non_on_time_entries) = get_delay_entries(delay_entries.clone(), key);
-
-                writers_delay_per_year.writer(key.clone())?.serialize(TrainDelayEntry {
-                    year,
-                    month: None,
-                    day: None,
-                    key: key.clone(),
-
-                    total_delay: all_entries.iter().sum::<f64>() as i64,
-                    average_delay: Some((all_entries.iter().sum::<f64>() / all_entries.len() as f64) as i64),
-                    median_delay: calculate_median(all_entries)?.and_then(|median| Some(median as i64)),
-                    average_non_negative_delay: Some((non_negative_entries.iter().sum::<f64>() / non_negative_entries.len() as f64) as i64),
-                    median_non_negative_delay: calculate_median(non_negative_entries)?.and_then(|median| Some(median as i64)),
-                    average_non_on_time_delay: Some((non_on_time_entries.iter().sum::<f64>() / non_on_time_entries.len() as f64) as i64),
-                    median_non_on_time_delay: calculate_median(non_on_time_entries)?.and_then(|median| Some(median as i64)),
-                })?;
+                writers_delay_per_year.writer(key.clone())?.serialize(
+                    form_train_delay_entry(year, None, None, key.clone(), delay_entries.clone())
+                )?;
 
             }
         }
@@ -348,27 +334,33 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn get_delay_entries(delay_entries: Vec<(&(Date, KeyIdentifier), &Vec<i64>)>, key: &KeyIdentifier) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
-    let mut all_entries = Vec::new();
+fn get_delay_entries(
+    delay_entries: &[(&(Date, KeyIdentifier), &Vec<i64>)],
+    key: &KeyIdentifier,
+) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
+    let mut values: Vec<i64> = Vec::new();
 
-    delay_entries
-        .iter()
-        .filter(|((_, key2), _)| key2 == key)
-        .for_each(|(_, vec)| all_entries.append(&mut vec.clone().clone()));
+    for ((_, entry_key), delays) in delay_entries {
+        if entry_key == key {
+            values.extend(delays.iter().copied());
+        }
+    }
 
-    all_entries.sort();
+    values.sort_unstable();
 
-    let mut non_negative_entries = all_entries.iter().filter(|&&value| value >= 0).collect::<Vec<_>>();
-    let mut non_on_time_entries = all_entries.iter().filter(|&&value| value > 5).collect::<Vec<_>>();
+    let all = values.iter().map(|&value| value as f64).collect();
+    let non_negative = values.iter()
+        .copied()
+        .filter(|&value| value >= 0)
+        .map(|value| value as f64)
+        .collect();
+    let non_on_time = values.iter()
+        .copied()
+        .filter(|&value| value > 5)
+        .map(|value| value as f64)
+        .collect();
 
-    non_negative_entries.sort();
-    non_on_time_entries.sort();
-
-    let all_entries_casted = all_entries.iter().map(|&value| value as f64).collect::<Vec<_>>();
-    let non_negative_entries_casted = non_negative_entries.iter().map(|&value| *value as f64).collect::<Vec<_>>();
-    let non_on_time_entries_casted = non_on_time_entries.iter().map(|&value| *value as f64).collect::<Vec<_>>();
-
-    (all_entries_casted, non_negative_entries_casted, non_on_time_entries_casted)
+    (all, non_negative, non_on_time)
 }
 
 fn get_delay_data(reader: &mut Reader<File>, trains_delayed_per_day: &mut HashMap<(Date, KeyIdentifier, DelayCategory), u32>, all_trains_per_day: &mut HashMap<(Date, KeyIdentifier), u32>, delay_values_per_day: &mut HashMap<(Date, KeyIdentifier), Vec<i64>>) -> Result<(), Box<dyn Error>> {
@@ -460,25 +452,18 @@ fn get_delay_category(delay: i64) -> DelayCategory {
     DelayCategory::SixtyPlus
 }
 
-fn calculate_median(vector: Vec<f64>) -> Result<Option<f64>, Box<dyn Error>> {
-    // keys: 0 1 3 4 5 6 -> here the middle would be (3 + 4) / 2
-    // keys: 0 1 3 4 5 -> here the middle would 3
-    if (vector.len() == 0) {
-        return Ok(None);
-    }
-    if (vector.len() == 1) {
-        return Ok(Some(vector[0]));
+fn calculate_median(vector: Vec<f64>) -> Option<i64> {
+    if vector.is_empty() {
+        return None;
     }
 
-    let is_len_odd = vector.len() % 2 == 1 ;
-
-    if is_len_odd {
-        Ok(Some(*vector.get((vector.len() as f32 / 2f32).round() as usize).unwrap()))
+    if vector.len() % 2 == 1 {
+        Some(vector[vector.len() / 2].round() as i64)
     } else {
         let first_val = vector.get(vector.len() / 2 - 1).unwrap();
         let second_val = vector.get(vector.len() / 2).unwrap();
 
-        Ok(Some((first_val + second_val) / 2f64))
+        Some(((first_val + second_val) / 2f64).round() as i64)
     }
 }
 

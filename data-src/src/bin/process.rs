@@ -43,7 +43,7 @@ fn process_trains(raw_trains: Vec<RawTrain>) -> Result<Vec<TrainEntry>, Box<dyn 
 
         let train_type = train_type_result?;
 
-        let train_category_result = TrainCategory::try_from(train_type.clone());
+        let train_category_result = TrainCategory::try_from(train_type);
 
         if train_category_result.is_err() {
             continue
@@ -53,14 +53,13 @@ fn process_trains(raw_trains: Vec<RawTrain>) -> Result<Vec<TrainEntry>, Box<dyn 
         let delay_entries: Vec<i64> = raw_train.time_table_rows.iter()
             .filter(|row| row.difference_in_minutes.is_some())
             .map(|row| row.difference_in_minutes.unwrap())
-            .map(|delay| if delay < 0 { 0 } else { delay })
             .collect();
 
         trains.push(TrainEntry {
             departure_date: raw_train.departure_date.parse()?,
             train_number: raw_train.train_number,
             train_type,
-            train_category_simple: TrainCategorySimple::try_from(train_category.clone())?,
+            train_category_simple: TrainCategorySimple::try_from(train_category)?,
             train_category,
             commuter_line_id: raw_train.commuter_line_id.and_then(|line| CommuterLine::try_from(line.as_str()).ok()),
             cancelled: raw_train.cancelled,
