@@ -123,14 +123,7 @@ pub enum KeyIdentifier {
     CommuterLine(CommuterLine),
 }
 
-#[derive(Serialize, Clone, Eq, Hash, PartialEq)]
-pub enum TimeFrame {
-    // Year(u32),
-    // YearMonth((u32, u32)),
-    YearMonthDay((i16, i8, i8)),
-}
-
-#[derive(Serialize, Clone, Eq, Hash, PartialEq)]
+#[derive(Serialize, Clone, Eq, Hash, PartialEq, Ord, PartialOrd)]
 pub enum DelayCategory {
     OnTime,
     FiveToTen,

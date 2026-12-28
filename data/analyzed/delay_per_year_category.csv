@@ -1,13 +1,13 @@
 year,month,day,key,total_delay,average_delay,median_delay,average_non_negative_delay,median_non_negative_delay,average_non_on_time_delay,median_non_on_time_delay
 2024,,,PassengerLongDistance,297730,6,1,7,2,21,13
-2024,,,Cargo,-840602,-11,-8,18,7,29,16
 2024,,,PassengerCommuter,240941,1,0,1,1,12,9
 2024,,,PassengerRailBus,4306,0,-1,4,1,17,13
-2025,,,PassengerCommuter,147949,0,0,1,0,11,8
-2025,,,Cargo,-1227097,-16,-12,14,5,27,14
+2024,,,Cargo,-840602,-11,-8,18,7,29,16
 2025,,,PassengerLongDistance,168262,3,1,4,1,21,11
+2025,,,PassengerCommuter,147949,0,0,1,0,11,8
 2025,,,PassengerRailBus,-9120,-1,-2,3,0,18,12
-2026,,,PassengerRailBus,-7481,-1,-1,3,0,15,11
+2025,,,Cargo,-1227097,-16,-12,14,5,27,14
 2026,,,PassengerLongDistance,157838,3,1,4,1,17,10
 2026,,,PassengerCommuter,230553,1,0,1,1,12,8
+2026,,,PassengerRailBus,-7481,-1,-1,3,0,15,11
 2026,,,Cargo,-997929,-14,-10,13,5,24,13
