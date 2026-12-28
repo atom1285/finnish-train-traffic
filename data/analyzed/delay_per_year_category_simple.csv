@@ -1,7 +1,7 @@
 year,month,day,key,total_delay,average_delay,median_delay,average_non_negative_delay,median_non_negative_delay,average_non_on_time_delay,median_non_on_time_delay
 2024,,,Cargo,-840602,-11,-8,18,7,29,16
 2024,,,Passenger,542977,1,0,2,1,17,10
-2025,,,Cargo,-1227097,-16,-12,14,5,27,14
 2025,,,Passenger,307091,1,0,1,1,16,9
+2025,,,Cargo,-1227097,-16,-12,14,5,27,14
 2026,,,Passenger,380910,1,0,2,1,14,9
 2026,,,Cargo,-997929,-14,-10,13,5,24,13

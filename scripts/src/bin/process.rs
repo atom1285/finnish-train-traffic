@@ -146,10 +146,11 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 fn year_month(path: &str) -> Option<(u32, u32)> {
     let rest = path.strip_prefix("./../data/raw/trains-raw-")?; // "2024-10"
-    let (year, month) = rest.split_once('-')?; // ("2024", "10")
+    let (year, month_day) = rest.split_once('-')?; // ("2024", "10-02")
+    let (month, _) = month_day.split_once('-')?; // ("10", "02")
     Some((
         year.parse().ok()?,
-        month.split_once(".").unwrap().0.parse().ok()?,
+        month.parse().ok()?,
     )) // (2024, 10)
 }
 

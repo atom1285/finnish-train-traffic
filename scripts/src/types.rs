@@ -1,7 +1,7 @@
 use jiff::{Timestamp, civil::Date};
 use serde::{Deserialize, Serialize};
 
-#[derive(Serialize, Deserialize, Copy, Clone, Eq, Hash, PartialEq)]
+#[derive(Serialize, Deserialize, Copy, Clone, Eq, Hash, PartialEq, Ord, PartialOrd)]
 pub enum TrainType {
     IC,  // intercity
     S,   // pendolino
@@ -25,7 +25,7 @@ impl TryFrom<&str> for TrainType {
     }
 }
 
-#[derive(Serialize, Deserialize, Copy, Clone, Eq, Hash, PartialEq)]
+#[derive(Serialize, Deserialize, Copy, Clone, Eq, Hash, PartialEq, Ord, PartialOrd)]
 pub enum TrainCategorySimple {
     Passenger,
     Cargo,
@@ -44,7 +44,7 @@ impl TryFrom<TrainCategory> for TrainCategorySimple {
     }
 }
 
-#[derive(Serialize, Deserialize, Copy, Clone, Eq, Hash, PartialEq)]
+#[derive(Serialize, Deserialize, Copy, Clone, Eq, Hash, PartialEq, Ord, PartialOrd)]
 pub enum TrainCategory {
     PassengerLongDistance,
     PassengerCommuter,
@@ -65,7 +65,7 @@ impl TryFrom<TrainType> for TrainCategory {
     }
 }
 
-#[derive(Serialize, Deserialize, Copy, Clone, Eq, Hash, PartialEq)]
+#[derive(Serialize, Deserialize, Copy, Clone, Eq, Hash, PartialEq, Ord, PartialOrd)]
 pub enum CommuterLine {
     A,
     D,
@@ -115,7 +115,7 @@ impl TryFrom<&str> for CommuterLine {
     }
 }
 
-#[derive(Serialize, Clone, Eq, Hash, PartialEq)]
+#[derive(Serialize, Clone, Eq, Hash, PartialEq, Ord, PartialOrd)]
 pub enum KeyIdentifier {
     TrainType(TrainType),
     TrainCategorySimple(TrainCategorySimple),

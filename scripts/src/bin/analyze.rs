@@ -94,7 +94,7 @@ fn calculate_trains_per_day() -> Result<(), Box<dyn Error>> {
         }
 
         let mut entries_for_math: Vec<_> = trains_in_month.into_iter().collect();
-        entries_for_math.sort_by_key(|((month_year, _), (_, _))| month_year.clone());
+        entries_for_math.sort_by_key(|((month_year, key), (_, _))| (month_year.clone(), key.clone()));
 
         for ((year_month, key), value) in entries_for_math {
             let mut values = value.1.clone();
@@ -181,7 +181,7 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
         get_delay_data(&mut reader, &mut trains_delayed_per_day, &mut all_trains_per_day, &mut delay_values_per_day)?;
 
         let mut trains_delayed_per_day_entries: Vec<_> = trains_delayed_per_day.into_iter().collect();
-        trains_delayed_per_day_entries.sort_by_key(|((date, _, _), _)| date.clone());
+        trains_delayed_per_day_entries.sort_by_key(|((date, key, _), _)| (date.clone(), key.clone()));
 
         let (year_month_day, year_months, years) = get_dates(&trains_delayed_per_day_entries);
 
@@ -206,10 +206,12 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
             let year = year_month.0;
             let month = year_month.1;
 
-            let trains_delayed_per_day_filtered_entries = trains_delayed_per_day_entries
+            let mut trains_delayed_per_day_filtered_entries = trains_delayed_per_day_entries
                 .iter()
                 .filter(|((date, _, _), _)| date.year() == year && date.month() == month)
                 .collect::<Vec<_>>();
+
+            trains_delayed_per_day_filtered_entries.sort_by_key(|((date, key, _), _)| (date.clone(), key.clone()));
 
             let unique_keys = trains_delayed_per_day_filtered_entries.iter().map(|((_, key, _), _)| key).collect::<HashSet<_>>();
             let unique_delay_categories = trains_delayed_per_day_filtered_entries.iter().map(|((_, _, category), _)| category).collect::<HashSet<_>>();
@@ -274,10 +276,11 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
         }
 
         for (year, month, day) in year_month_day.clone()  {
-            let delay_entries = delay_values_per_day
+            let mut delay_entries = delay_values_per_day
                 .iter()
                 .filter(|((date, _), _)| date.year() == year && date.month() == month && date.day() == day)
                 .collect::<Vec<_>>();
+            delay_entries.sort_by_key(|((date, key), _)| (date, key));
 
             let unique_keys = delay_entries.iter().map(|((_, key), _)| key).collect::<HashSet<_>>();
 
@@ -292,10 +295,11 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
             let year = year_month.0;
             let month = year_month.1;
 
-            let delay_entries = delay_values_per_day
+            let mut delay_entries = delay_values_per_day
                 .iter()
                 .filter(|((date, _), _)| date.year() == year && date.month() == month)
                 .collect::<Vec<_>>();
+            delay_entries.sort_by_key(|((date, key), _)| (date, key));
 
             let unique_keys = delay_entries.clone().iter().map(|((_, key), _)| key).collect::<HashSet<_>>();
 
@@ -307,10 +311,11 @@ fn calculate_trains_delayed_entry() -> Result<(), Box<dyn Error>> {
         }
 
         for year in years.clone()  {
-            let delay_entries = delay_values_per_day
+            let mut delay_entries = delay_values_per_day
                 .iter()
                 .filter(|((date, _), _)| date.year() == year)
                 .collect::<Vec<_>>();
+            delay_entries.sort_by_key(|((date, key), _)| (date, key));
 
             let unique_keys = delay_entries.iter().map(|((_, key), _)| key).collect::<HashSet<_>>();
 
