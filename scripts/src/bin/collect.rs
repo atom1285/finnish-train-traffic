@@ -61,10 +61,7 @@ fn write_trains(file: &mut File, trains: &Vec<RawTrain>) -> Result<(), Box<dyn E
 }
 
 fn get_file(date_tuple: (i16, i8, i8)) -> Result<File, Box<dyn Error>> {
-    Ok(OpenOptions::new()
-        .append(true)
-        .create(true)
-        .open(get_path(date_tuple))?)
+    Ok(File::create(get_path(date_tuple))?)
 }
 
 fn main() {
